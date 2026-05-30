@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-Item \"D:\\\\AI Pojects\\\\Comet Chat\\\\Output\\\\index.html\")",
+      "Bash(Select-Object Name, Length, LastWriteTime)"
+    ]
+  }
+}

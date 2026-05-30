@@ -1,0 +1,158 @@
+design.md
+Design System & UX Principles
+
+The onboarding experience must be designed with the mindset of a designer having 20+ years of experience in building enterprise-grade digital products and onboarding systems.
+
+The entire experience must strictly follow:
+
+Existing design ecosystem
+Existing UI patterns
+Existing component library
+Existing spacing system
+Existing interaction behavior
+Existing visual hierarchy
+Existing typography scale
+Existing onboarding language
+
+Do not introduce visually disconnected UI patterns.
+
+Core UI/UX Principles
+1. Consistency First
+
+Every onboarding screen must visually feel like part of the same ecosystem.
+
+Maintain consistency in:
+
+Buttons
+Inputs
+Cards
+Progress indicators
+Typography
+Spacing
+Shadows
+Border radius
+Hover states
+Empty states
+Error states
+2. Reduce Cognitive Load
+
+The UI should simplify decisions.
+
+Avoid:
+
+Technical jargon
+Large decision blocks
+Multiple CTAs
+Dense forms
+Infrastructure-heavy language
+
+Prioritize:
+
+Clear hierarchy
+Simple language
+One primary action per screen
+Guided interactions
+3. Progressive Disclosure
+
+Only reveal advanced setup when users are ready.
+
+Example:
+
+Do not ask for platform selection during initial onboarding
+Defer technical setup until product understanding is established
+Keep advanced configuration optional
+4. Visual Hierarchy
+
+Each screen must clearly communicate:
+
+Primary action
+Supporting information
+Current onboarding stage
+Next expected action
+
+Hierarchy should be established through:
+
+Typography scale
+Spacing
+Color emphasis
+Component sizing
+5. Guided Onboarding
+
+Users should never feel lost.
+
+Always provide:
+
+Progress indicators
+Contextual helper text
+Recommended next actions
+Guided empty states
+Setup checklists
+6. Reusable Component Architecture
+
+Build onboarding using reusable design components.
+
+Preferred components:
+
+Stepper
+Progress tracker
+Selection cards
+Coach marks
+Empty state cards
+Feature recommendation cards
+Guided setup cards
+Modal patterns
+Inline helper tooltips
+7. Dashboard Continuity
+
+Post-onboarding dashboard should feel like a continuation of onboarding.
+
+Avoid abrupt transitions.
+
+The first dashboard experience should:
+
+Guide users
+Surface relevant demos
+Recommend next actions
+Highlight onboarding completion steps
+Image & Component Constraints
+
+Strictly follow the visual language from the provided image references.
+
+Requirements:
+
+Match component behavior
+Match interaction patterns
+Match spacing system
+Match UI density
+Match visual tone
+Match card structure
+Match onboarding patterns
+Match dashboard hierarchy
+
+Do not redesign the ecosystem. Extend the existing ecosystem.
+
+Accessibility Principles
+
+The onboarding journey must support:
+
+Readable typography
+Clear contrast
+Keyboard navigation
+Accessible CTA hierarchy
+Error visibility
+Mobile responsiveness
+Cross-device continuity
+Expected Design Deliverables
+
+Every onboarding feature proposal should include:
+
+Screen-level UX thinking
+Component-level behavior
+Interaction states
+Empty states
+Loading states
+Error states
+Guided onboarding flows
+Responsive behavior
+Dashboard transition logic
+Metric impact reasoning
