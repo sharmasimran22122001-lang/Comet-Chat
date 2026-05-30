@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CometChat – In-app Chat, Calls & AI Copilots</title>
+<style>
+/* ── TOKENS ─────────────────────────────────────────────────────── */
+:root {
+  --purple:      #6B5AED;
+  --purple-h:    #5747D6;
+  --purple-lt:   #EEF2FF;
+  --purple-ring: rgba(107,90,237,.14);
+  --black:       #0F0F0F;
+  --gray-50:     #F9FAFB;
+  --gray-100:    #F3F4F6;
+  --gray-200:    #E5E7EB;
+  --gray-300:    #D1D5DB;
+  --gray-400:    #9CA3AF;
+  --gray-500:    #6B7280;
+  --gray-700:    #374151;
+  --gray-900:    #111827;
+  --green:       #10B981; --green-bg:  #ECFDF5;
+  --orange:      #F59E0B; --orange-bg: #FEF3C7;
+  --blue:        #3B82F6; --blue-bg:   #EFF6FF;
+  --font: -apple-system,BlinkMacSystemFont,'Inter','Segoe UI',sans-serif;
+  --r-sm:4px; --r-md:8px; --r-lg:12px; --r-xl:16px;
+  --sh-sm:0 1px 3px rgba(0,0,0,.06);
+  --sh-md:0 4px 12px rgba(0,0,0,.08);
+  --sh-lg:0 8px 32px rgba(0,0,0,.12);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);color:var(--gray-900);line-height:1.5;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;background:none;font-family:var(--font)}
+input,select{font-family:var(--font);outline:none}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* ══════════════════════════════════════════════════════════════════
+   LANDING
+══════════════════════════════════════════════════════════════════ */
+#page-landing{background:#0C0D1E;color:#fff;overflow:hidden;position:relative}
+.ln-nav{display:flex;align-items:center;justify-content:space-between;padding:0 48px;height:64px;position:relative;z-index:10}
+.ln-logo{font-size:20px;font-weight:800;color:#fff;letter-spacing:-.5px}
+.ln-links{display:flex;gap:28px}
+.ln-links a{font-size:13.5px;color:rgba(255,255,255,.75);transition:color .2s}
+.ln-links a:hover{color:#fff}
+.ln-actions{display:flex;align-items:center;gap:12px}
+.btn-ln-ghost{font-size:13.5px;color:#fff;padding:8px 16px;border-radius:var(--r-md);transition:background .2s}
+.btn-ln-ghost:hover{background:rgba(255,255,255,.08)}
+.btn-ln-cta{font-size:13.5px;font-weight:600;color:#fff;background:var(--purple);padding:8px 20px;border-radius:var(--r-md);transition:background .2s}
+.btn-ln-cta:hover{background:var(--purple-h)}
+.ln-orb{position:absolute;width:700px;height:700px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(107,90,237,.35) 0%,rgba(107,90,237,.12) 45%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-55%);pointer-events:none}
+.ln-orb-core{position:absolute;width:260px;height:260px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(147,112,255,.65) 0%,rgba(107,90,237,.35) 50%,transparent 70%);top:50%;left:50%;transform:translate(-50%,-68%);pointer-events:none}
+.ln-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:60px 48px 0;position:relative;z-index:5}
+.ln-hero h1{font-size:58px;font-weight:800;line-height:1.08;letter-spacing:-1.5px;margin-bottom:20px;max-width:720px;background:linear-gradient(160deg,#fff 0%,rgba(255,255,255,.8) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.ln-hero p{font-size:15.5px;color:rgba(255,255,255,.6);max-width:520px;margin-bottom:40px;line-height:1.75}
+.ln-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:60px}
+.btn-ln-white{font-size:14.5px;font-weight:700;color:var(--black);background:#fff;padding:12px 28px;border-radius:var(--r-md);transition:opacity .2s;box-shadow:var(--sh-md)}
+.btn-ln-white:hover{opacity:.92}
+.ln-cmd{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-md);padding:10px 20px;font-size:13px;color:rgba(255,255,255,.7);font-family:'SF Mono','Fira Code',monospace}
+.ln-cmd-arrow{color:var(--purple);margin-right:4px;font-weight:700}
+.ln-demos{display:flex;gap:20px;justify-content:center;position:relative;z-index:4;padding:0 48px}
+.demo-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-xl);padding:18px;backdrop-filter:blur(16px)}
+.demo-chat{width:230px}
+.demo-chat-header{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.08)}
+.demo-chat-avatar{width:28px;height:28px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700}
+.demo-chat-name{font-size:12px;font-weight:600;color:#fff}
+.demo-chat-status{font-size:10px;color:var(--green)}
+.demo-msg{margin-bottom:8px;display:flex}
+.demo-msg.out{justify-content:flex-end}
+.demo-bubble{padding:8px 12px;border-radius:12px;font-size:11px;line-height:1.45;max-width:155px}
+.demo-msg.in .demo-bubble{background:rgba(255,255,255,.12);color:rgba(255,255,255,.9);border-bottom-left-radius:3px}
+.demo-msg.out .demo-bubble{background:var(--purple);color:#fff;border-bottom-right-radius:3px}
+.demo-time{font-size:9px;color:rgba(255,255,255,.35);margin-top:4px;text-align:right}
+.demo-agent{width:210px}
+.demo-agent-header{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.demo-agent-dot{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--purple),#8B5CF6);display:flex;align-items:center;justify-content:center;font-size:13px}
+.demo-agent-title{font-size:12px;font-weight:700;color:#fff}
+.demo-agent-sub{font-size:10px;color:rgba(255,255,255,.5)}
+.demo-question{font-size:13px;font-weight:600;color:rgba(255,255,255,.9);margin-bottom:12px;line-height:1.45}
+.demo-suggestion{display:block;padding:7px 12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:var(--r-sm);font-size:11px;color:rgba(255,255,255,.75);margin-bottom:6px}
+.ln-bottom-fade{height:80px;background:linear-gradient(to top,#0C0D1E,transparent);position:relative;z-index:5;margin-top:-30px}
+
+/* ══════════════════════════════════════════════════════════════════
+   AUTH
+══════════════════════════════════════════════════════════════════ */
+#page-signup,#page-login{background:#fff}
+.auth-topbar{display:flex;align-items:center;padding:16px 40px;border-bottom:1px solid var(--gray-100)}
+.auth-logo{font-size:20px;font-weight:800;color:var(--black);letter-spacing:-.5px}
+.auth-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px}
+.auth-box{width:100%;max-width:400px}
+.auth-title{font-size:27px;font-weight:700;color:var(--gray-900);margin-bottom:6px;text-align:center}
+.auth-sub{font-size:14px;color:var(--gray-500);text-align:center;margin-bottom:28px}
+.btn-sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:14px;font-weight:500;color:var(--gray-700);background:#fff;transition:background .2s,border-color .2s;margin-bottom:10px}
+.btn-sso:hover{background:var(--gray-50);border-color:var(--gray-300)}
+.sso-ico{width:20px;height:20px;flex-shrink:0}
+.auth-divider{display:flex;align-items:center;gap:14px;margin:18px 0;color:var(--gray-400);font-size:13px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--gray-200)}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:13px;font-weight:500;color:var(--gray-700);margin-bottom:5px}
+.fi{width:100%;padding:10px 14px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:14px;color:var(--gray-900);background:#fff;transition:border-color .2s,box-shadow .2s}
+.fi:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-ring)}
+.fi::placeholder{color:var(--gray-400)}
+.fi-wrap{position:relative}
+.fi-eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--gray-400);cursor:pointer;font-size:15px;user-select:none}
+.fp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.fp-link{font-size:12.5px;color:var(--purple);font-weight:500;cursor:pointer}
+.btn-auth{width:100%;padding:12px;background:var(--black);color:#fff;font-size:15px;font-weight:600;border-radius:var(--r-md);transition:opacity .2s;margin-top:6px}
+.btn-auth:hover{opacity:.85}
+.auth-foot{margin-top:20px;text-align:center;font-size:14px;color:var(--gray-500)}
+.auth-link{color:var(--purple);font-weight:500;cursor:pointer}
+.ph-row{display:grid;grid-template-columns:80px 1fr;border:1.5px solid var(--gray-200);border-radius:var(--r-md);overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s}
+.ph-row:focus-within{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-ring)}
+.ph-prefix{display:flex;align-items:center;gap:4px;padding:10px 12px;background:var(--gray-50);border-right:1px solid var(--gray-200);font-size:13px;color:var(--gray-500)}
+.ph-inner{border:none;padding:10px 14px;font-size:14px;background:transparent;color:var(--gray-900);width:100%}
+.fl-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.fl-opt{font-size:11.5px;color:var(--gray-400);font-weight:400}
+.fi-prefilled{background:var(--gray-50)!important;color:var(--gray-500)!important}
+.form-hint{font-size:12px;color:var(--gray-400);margin-top:5px}
+
+/* ══════════════════════════════════════════════════════════════════
+   ONBOARDING HEADER — Centered Journey Design
+══════════════════════════════════════════════════════════════════ */
+#page-onboarding{background:#fff}
+
+.ob-header{
+  position:sticky;top:0;background:#fff;z-index:50;
+  border-bottom:1px solid var(--gray-100);
+}
+
+/* Row 1: logo + avatar */
+.ob-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:52px;
+  border-bottom:1px solid var(--gray-100);
+}
+.ob-logo{font-size:20px;font-weight:800;color:var(--black);letter-spacing:-.5px}
+.ob-avatar{width:34px;height:34px;border-radius:50%;background:var(--gray-200);display:flex;align-items:center;justify-content:center;color:var(--gray-400)}
+
+/* Row 2: stepper — fully centered */
+.ob-stepper-section{
+  display:flex;flex-direction:column;align-items:center;
+  padding:12px 40px 16px;gap:8px;
+}
+
+/* Step counter + motivation — single line */
+.ob-step-info-row{
+  display:flex;align-items:center;gap:8px;
+}
+.ob-step-count-lbl{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--gray-400);
+}
+.ob-info-sep{width:3px;height:3px;border-radius:50%;background:var(--gray-300);flex-shrink:0}
+.ob-step-msg{font-size:12px;font-weight:600;color:var(--purple)}
+
+/* Step node track */
+.ob-step-track{display:flex;align-items:flex-start}
+
+.ob-sn{display:flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+
+.ob-sc{
+  width:30px;height:30px;border-radius:50%;
+  border:2px solid var(--gray-200);background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12.5px;font-weight:700;color:var(--gray-400);
+  transition:all .35s;flex-shrink:0;
+}
+.ob-sc.active{
+  border-color:var(--purple);background:var(--purple-lt);color:var(--purple);font-weight:800;
+}
+.ob-sn.active .ob-sc{animation:scPulse 2.2s ease-in-out infinite}
+@keyframes scPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(107,90,237,0)}
+  50%{box-shadow:0 0 0 7px rgba(107,90,237,.11)}
+}
+.ob-sc.done{border-color:var(--purple);background:var(--purple);color:#fff}
+
+.ob-sl{
+  font-size:10px;font-weight:500;color:var(--gray-400);
+  white-space:nowrap;letter-spacing:.01em;transition:color .3s;
+}
+.ob-sn.active .ob-sl{color:var(--purple);font-weight:700}
+.ob-sn.done .ob-sl{color:var(--gray-500)}
+
+.ob-connector{
+  width:52px;height:2px;background:var(--gray-200);
+  margin-top:14px;flex-shrink:0;border-radius:2px;
+  transition:background .45s;
+}
+.ob-connector.done{background:var(--purple)}
+
+/* ══════════════════════════════════════════════════════════════════
+   ONBOARDING BODY / STEPS
+══════════════════════════════════════════════════════════════════ */
+.ob-body{flex:1;display:flex;justify-content:center;align-items:flex-start;padding:52px 24px 60px;overflow-y:auto}
+
+.step{display:none;flex-direction:column;width:100%;max-width:500px;animation:fadeUp .4s ease}
+.step.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+.step-meta{font-size:11px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:.09em;text-align:center;margin-bottom:10px}
+.step-meta span{color:var(--purple)}
+
+.step-h{font-size:28px;font-weight:800;color:var(--gray-900);text-align:center;margin-bottom:8px;letter-spacing:-.5px}
+.step-p{font-size:15px;color:var(--gray-500);text-align:center;margin-bottom:34px;line-height:1.6;max-width:420px;align-self:center}
+
+.btn-back{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--gray-400);margin-bottom:20px;transition:color .2s}
+.btn-back:hover{color:var(--gray-700)}
+
+/* ── Selection cards (purpose) ── */
+.sel-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:28px}
+.sel-card{display:flex;align-items:center;gap:16px;padding:15px 18px;border:1.5px solid var(--gray-200);border-radius:var(--r-lg);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;background:#fff;user-select:none}
+.sel-card:hover{border-color:var(--gray-300);background:var(--gray-50)}
+.sel-card.sel{border-color:var(--purple);background:rgba(107,90,237,.025);box-shadow:0 0 0 1px var(--purple)}
+.sel-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ic-blue{background:var(--blue-bg)}
+.ic-orange{background:var(--orange-bg)}
+.ic-green{background:var(--green-bg)}
+.ic-purple{background:var(--purple-lt)}
+.ic-gray{background:var(--gray-100)}
+.sel-txt{flex:1}
+.sel-title{font-size:15px;font-weight:600;color:var(--gray-900);margin-bottom:2px}
+.sel-desc{font-size:12.5px;color:var(--gray-500);line-height:1.4}
+.radio-ring{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-300);flex-shrink:0;transition:border-color .2s,background .2s;display:flex;align-items:center;justify-content:center}
+.sel-card.sel .radio-ring{border-color:var(--purple);background:var(--purple)}
+.radio-dot{width:7px;height:7px;border-radius:50%;background:#fff;display:none}
+.sel-card.sel .radio-dot{display:block}
+
+/* ── Role grid ── */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:28px}
+.role-card{display:flex;flex-direction:column;align-items:center;text-align:center;padding:22px 16px 18px;border:1.5px solid var(--gray-200);border-radius:var(--r-lg);cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;background:#fff;gap:8px;user-select:none}
+.role-card:hover{border-color:var(--gray-300);background:var(--gray-50)}
+.role-card.sel{border-color:var(--purple);background:rgba(107,90,237,.025);box-shadow:0 0 0 1px var(--purple)}
+.role-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.role-name{font-size:13.5px;font-weight:600;color:var(--gray-900)}
+.role-ring{width:18px;height:18px;border-radius:50%;border:2px solid var(--gray-300);margin-top:4px;transition:border-color .2s,background .2s;display:flex;align-items:center;justify-content:center}
+.role-card.sel .role-ring{border-color:var(--purple);background:var(--purple)}
+.role-check{width:7px;height:7px;border-radius:50%;background:#fff;display:none}
+.role-card.sel .role-check{display:block}
+
+/* ── Product grid 2×2 (Step 4) ── */
+.prod-section-lbl{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.09em;color:var(--gray-400);margin-bottom:8px;
+}
+.prod-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;
+  margin-bottom:20px;
+}
+.prod-card{
+  display:flex;flex-direction:column;
+  padding:18px 16px 16px;
+  border:1.5px solid var(--gray-200);border-radius:var(--r-lg);
+  cursor:pointer;transition:border-color .2s,background .2s,box-shadow .2s;
+  background:#fff;position:relative;user-select:none;gap:10px;
+}
+.prod-card:hover{border-color:var(--gray-300);background:var(--gray-50)}
+.prod-card.sel{
+  border-color:var(--purple);background:rgba(107,90,237,.03);
+  box-shadow:0 0 0 1px var(--purple);
+}
+.prod-card-ico{
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.prod-card-body{flex:1}
+.prod-card-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:3px;line-height:1.3}
+.prod-card-desc{font-size:11.5px;color:var(--gray-500);line-height:1.45}
+/* Radio indicator top-right */
+.prod-radio{
+  position:absolute;top:12px;right:12px;
+  width:18px;height:18px;border-radius:50%;
+  border:2px solid var(--gray-300);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;flex-shrink:0;
+}
+.prod-card.sel .prod-radio{background:var(--purple);border-color:var(--purple)}
+.prod-radio-dot{width:6px;height:6px;border-radius:50%;background:#fff;display:none}
+.prod-card.sel .prod-radio-dot{display:block}
+
+/* Step 4 app-name section */
+.s4-app-label{
+  font-size:13px;font-weight:500;color:var(--gray-700);
+  display:block;margin-bottom:5px;
+}
+.fi-select{width:100%;padding:10px 36px 10px 14px;border:1.5px solid var(--gray-200);border-radius:var(--r-md);font-size:14px;color:var(--gray-900);background:#fff;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239CA3AF' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;transition:border-color .2s,box-shadow .2s}
+.fi-select:focus{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-ring)}
+
+/* Section divider */
+.sec-divider{
+  display:flex;align-items:center;gap:12px;margin:22px 0 18px;
+}
+.sec-div-line{flex:1;height:1px;background:var(--gray-200)}
+.sec-div-text{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.09em;color:var(--gray-400);white-space:nowrap}
+
+/* Continue / launch button */
+.btn-continue{
+  width:100%;padding:14px;background:var(--black);color:#fff;
+  font-size:15px;font-weight:600;border-radius:var(--r-md);
+  transition:background .2s,color .2s,opacity .2s;margin-top:4px;letter-spacing:-.01em;
+}
+.btn-continue:hover:not(:disabled){opacity:.86}
+.btn-continue:disabled{
+  background:var(--gray-100);color:var(--gray-400);
+  cursor:not-allowed;opacity:1;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   SUCCESS PAGE
+══════════════════════════════════════════════════════════════════ */
+#page-success{position:relative;overflow:hidden;background:var(--gray-50)}
+.succ-dash{min-height:100vh;display:flex}
+.succ-sidebar{width:200px;background:#fff;border-right:1px solid var(--gray-200);padding:20px;flex-shrink:0;opacity:.28}
+.succ-side-logo{font-size:16px;font-weight:800;color:var(--black);margin-bottom:28px;letter-spacing:-.3px}
+.succ-side-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-md);font-size:13px;color:var(--gray-500);margin-bottom:2px}
+.succ-side-item.act{background:var(--purple-lt);color:var(--purple);font-weight:600}
+.succ-main{flex:1;padding:24px;opacity:.28}
+.succ-main-bar{background:#fff;border-radius:var(--r-lg);height:52px;margin-bottom:24px;border:1px solid var(--gray-200)}
+.succ-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.succ-card{background:#fff;border-radius:var(--r-lg);height:100px;border:1px solid var(--gray-200)}
+.succ-table{background:#fff;border-radius:var(--r-lg);height:200px;border:1px solid var(--gray-200)}
+.confetti-piece{position:fixed;animation:confettiFall linear forwards}
+@keyframes confettiFall{0%{transform:translateY(-60px) rotate(0deg);opacity:1}80%{opacity:1}100%{transform:translateY(110vh) rotate(720deg);opacity:0}}
+.succ-overlay{position:fixed;inset:0;background:rgba(0,0,0,.32);display:flex;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(3px)}
+.succ-modal{background:#fff;border-radius:var(--r-xl);padding:36px;max-width:460px;width:90%;position:relative;box-shadow:var(--sh-lg);animation:scaleIn .5s cubic-bezier(.175,.885,.32,1.275)}
+@keyframes scaleIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.succ-close{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;color:var(--gray-500);transition:background .2s}
+.succ-close:hover{background:var(--gray-200)}
+.succ-title{font-size:22px;font-weight:800;color:var(--gray-900);margin-bottom:14px;letter-spacing:-.3px}
+.succ-body{font-size:14px;color:#4B5563;line-height:1.75;margin-bottom:28px}
+.btn-succ{background:var(--purple);color:#fff;padding:12px 32px;border-radius:var(--r-md);font-size:15px;font-weight:600;transition:background .2s}
+.btn-succ:hover{background:var(--purple-h)}
+
+/* Chat widget */
+.chat-widget{position:fixed;right:-38px;top:50%;transform:translateY(-50%) rotate(-90deg);background:var(--purple);color:#fff;padding:9px 20px;border-radius:8px 8px 0 0;font-size:12.5px;font-weight:600;cursor:pointer;z-index:9999;letter-spacing:.03em;transition:right .2s,background .2s;box-shadow:var(--sh-md)}
+.chat-widget:hover{right:-32px;background:var(--purple-h)}
+
+/* ══════════════════════════════════════════════════════════════════
+   DASHBOARD (Post-Onboarding — Intent-Routed)
+══════════════════════════════════════════════════════════════════ */
+#page-success{background:var(--gray-50)}
+.dash-layout{display:flex;min-height:100vh;align-items:flex-start}
+.dash-sidebar{width:218px;background:#fff;border-right:1px solid var(--gray-200);display:flex;flex-direction:column;flex-shrink:0;height:100vh;position:sticky;top:0;overflow-y:auto}
+.dash-sb-top{padding:16px 16px 14px}
+.dash-logo-d{font-size:18px;font-weight:800;color:var(--black);letter-spacing:-.5px}
+.dash-nav-d{flex:1;padding:10px 10px 6px;overflow-y:auto}
+.dash-nav-sec{font-size:10px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gray-400);padding:10px 8px 5px}
+.dash-nav-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:var(--r-md);font-size:13px;color:var(--gray-600);cursor:pointer;margin-bottom:1px;transition:all .18s;user-select:none;position:relative}
+.dash-nav-item:hover{background:var(--gray-100);color:var(--gray-800)}
+.dash-nav-item.active{background:var(--purple-lt);color:var(--purple);font-weight:600}
+.dash-nav-item.prod-parent{font-weight:600;color:var(--gray-800)}
+.dash-nav-ico{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.dash-nav-chevron{margin-left:auto;font-size:10px;color:var(--gray-400)}
+.dash-nav-sub{padding-left:24px}
+.dash-nav-sub-item{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:var(--r-md);font-size:12.5px;color:var(--gray-500);cursor:pointer;margin-bottom:1px;transition:all .18s;user-select:none}
+.dash-nav-sub-item:hover{background:var(--gray-100);color:var(--gray-700)}
+.dash-nav-sub-item.active{background:var(--purple-lt);color:var(--purple);font-weight:600}
+.dash-nav-ext{font-size:10px;color:var(--gray-400);margin-left:2px}
+.dash-sb-bot{padding:12px 14px;border-top:1px solid var(--gray-100)}
+.dash-user-d{display:flex;align-items:center;gap:9px}
+.dash-user-av{width:30px;height:30px;border-radius:50%;background:var(--gray-800);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.dash-user-name-d{font-size:12.5px;font-weight:600;color:var(--gray-900)}
+.dash-user-role-d{font-size:10.5px;color:var(--gray-400);font-family:'SF Mono','Fira Code',monospace;letter-spacing:.01em}
+.dash-main-d{flex:1;display:flex;flex-direction:column;min-width:0}
+.dash-topbar-d{height:54px;background:#fff;border-bottom:1px solid var(--gray-200);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;position:sticky;top:0;z-index:10}
+.dash-bc{display:flex;align-items:center;gap:6px;font-size:14px}
+.dash-bc-app{color:var(--gray-500);font-weight:500}
+.dash-bc-sep{color:var(--gray-300)}
+.dash-bc-page{color:var(--gray-900);font-weight:600}
+.dash-topbar-acts{display:flex;align-items:center;gap:8px}
+.btn-tb{font-size:12.5px;color:var(--gray-600);padding:6px 14px;border:1px solid var(--gray-200);border-radius:var(--r-md);background:#fff;transition:all .18s;font-weight:500}
+.btn-tb:hover{border-color:var(--gray-300);color:var(--gray-800);background:var(--gray-50)}
+.btn-tb-icon{width:32px;height:32px;border:1px solid var(--gray-200);border-radius:var(--r-md);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;flex-shrink:0}
+.btn-tb-icon:hover{background:var(--gray-50);border-color:var(--gray-300)}
+.dash-content-d{padding:24px;flex:1}
+
+/* PM / Dev hero banner */
+.db-hero{border-radius:var(--r-xl);padding:24px 28px;color:#fff;margin-bottom:22px;position:relative;overflow:hidden}
+.db-hero-orb{position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);right:-50px;top:-60px;pointer-events:none}
+.db-hero-orb2{position:absolute;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.05);right:70px;top:45px;pointer-events:none}
+.db-hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.15);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em;margin-bottom:10px}
+.db-hero h2{font-size:21px;font-weight:800;letter-spacing:-.3px;margin-bottom:6px;position:relative}
+.db-hero p{font-size:13.5px;opacity:.82;line-height:1.65;max-width:500px;position:relative}
+
+/* 2-col dashboard grid */
+.db-grid{display:grid;grid-template-columns:1fr 292px;gap:18px;align-items:start}
+.db-left{display:flex;flex-direction:column;gap:15px}
+.db-right{display:flex;flex-direction:column;gap:14px}
+
+/* Live demo card */
+.demo-sc{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);overflow:hidden}
+.demo-sc-hdr{padding:14px 18px;border-bottom:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.demo-sc-ttl{font-size:13.5px;font-weight:700;color:var(--gray-900)}
+.demo-live-badge{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--green)}
+.demo-live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:livePulse 1.8s ease-in-out infinite}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.3}}
+.demo-sc-body{padding:18px;background:var(--gray-50)}
+.demo-sc-foot{padding:11px 18px;border-top:1px solid var(--gray-100);display:flex;align-items:center;justify-content:space-between}
+.btn-try-demo{font-size:12.5px;font-weight:600;color:var(--purple);padding:6px 14px;border:1.5px solid var(--purple);border-radius:var(--r-md);background:transparent;transition:all .2s}
+.btn-try-demo:hover{background:var(--purple-lt)}
+
+/* Mini chat preview */
+.dcm{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-lg);overflow:hidden;max-width:340px;margin:0 auto}
+.dcm-hdr{display:flex;align-items:center;gap:8px;padding:10px 13px;border-bottom:1px solid var(--gray-100)}
+.dcm-av{width:26px;height:26px;border-radius:50%;background:var(--purple);display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;flex-shrink:0}
+.dcm-name{font-size:12px;font-weight:600;color:var(--gray-900)}
+.dcm-status{font-size:10px;color:var(--green)}
+.dcm-msgs{padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+.dcm-msg{display:flex}
+.dcm-msg.out{justify-content:flex-end}
+.dcm-bubble{padding:7px 11px;border-radius:11px;font-size:11.5px;line-height:1.4;max-width:200px}
+.dcm-msg.in .dcm-bubble{background:var(--gray-100);color:var(--gray-800);border-bottom-left-radius:3px}
+.dcm-msg.out .dcm-bubble{background:var(--purple);color:#fff;border-bottom-right-radius:3px}
+.dcm-typing{padding:7px 10px;background:var(--gray-100);border-radius:11px;border-bottom-left-radius:3px;display:inline-flex;gap:4px;align-items:center}
+.dcm-td{width:5px;height:5px;border-radius:50%;background:var(--gray-400);animation:tdot 1.4s ease-in-out infinite}
+.dcm-td:nth-child(2){animation-delay:.2s}.dcm-td:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+
+/* Feature cards 2×2 */
+.feat-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.feat-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-lg);padding:16px}
+.feat-ico-d{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px}
+.feat-title-d{font-size:13px;font-weight:700;color:var(--gray-900);margin-bottom:3px}
+.feat-desc-d{font-size:12px;color:var(--gray-500);line-height:1.5}
+
+/* Dev cred card */
+.cred-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:20px}
+.cred-card-ttl{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:14px}
+.cred-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.cred-row:last-of-type{border-bottom:none}
+.cred-key{font-size:12px;font-weight:600;color:var(--gray-400)}
+.cred-val{font-size:12px;font-weight:600;color:var(--gray-900);font-family:'SF Mono','Fira Code',monospace}
+.btn-cred-copy{font-size:11px;color:var(--purple);padding:3px 8px;border:1px solid var(--purple-lt);border-radius:var(--r-sm);background:var(--purple-lt);transition:all .18s}
+.btn-cred-copy:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+/* SDK code card */
+.sdk-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);overflow:hidden}
+.sdk-card-hdr{padding:13px 18px;border-bottom:1px solid var(--gray-100);font-size:13.5px;font-weight:700;color:var(--gray-900)}
+.sdk-code{padding:13px 18px;background:#1a1a2e;font-family:'SF Mono','Fira Code',monospace;font-size:12.5px;color:#a8edaf;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.btn-copy-code{font-size:11px;color:var(--gray-400);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:var(--r-sm);padding:4px 10px;flex-shrink:0;transition:all .2s}
+.btn-copy-code:hover{background:rgba(255,255,255,.15);color:#fff}
+
+/* Right panel: checklist */
+.checklist-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:18px}
+.cl-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:3px}
+.cl-sub{font-size:11.5px;color:var(--gray-400);margin-bottom:13px}
+.cl-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--gray-100)}
+.cl-item:last-child{border-bottom:none}
+.cl-chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--gray-300);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.cl-chk.done{background:var(--green);border-color:var(--green)}
+.cl-lbl{font-size:12.5px;color:var(--gray-700)}
+.cl-lbl.done{color:var(--gray-400);text-decoration:line-through}
+.cl-progress{margin-top:13px}
+.cl-prog-meta{display:flex;justify-content:space-between;font-size:11.5px;color:var(--gray-400);margin-bottom:5px}
+.cl-prog-track{height:4px;background:var(--gray-100);border-radius:2px;overflow:hidden}
+.cl-prog-fill{height:100%;background:var(--green);border-radius:2px;transition:width .6s}
+
+/* Schedule call card */
+.sch-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:18px}
+.sch-ico{font-size:28px;margin-bottom:8px}
+.sch-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:5px}
+.sch-desc{font-size:12px;color:var(--gray-500);line-height:1.6;margin-bottom:14px}
+.btn-schedule{width:100%;padding:11px;border-radius:var(--r-md);font-size:13.5px;font-weight:600;transition:all .2s;background:var(--purple);color:#fff;border:none}
+.btn-schedule:hover:not([disabled]){background:var(--purple-h)}
+.btn-schedule[disabled]{background:var(--green);color:#fff;cursor:not-allowed;opacity:.9}
+
+/* ── Learn about the feature section ───────────────────────────── */
+.learn-section{margin-top:20px}
+.learn-section-hdr{margin-bottom:14px}
+.learn-section-title{font-size:15px;font-weight:700;color:var(--gray-900);margin-bottom:3px}
+.learn-section-sub{font-size:12.5px;color:var(--gray-400)}
+.learn-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.learn-card{background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-xl);padding:20px;display:flex;flex-direction:column;gap:0;transition:box-shadow .2s,border-color .2s}
+.learn-card:hover{border-color:var(--gray-300);box-shadow:var(--sh-sm)}
+.learn-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.learn-card-ico{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.learn-card-tag{font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:.03em}
+.learn-card-title{font-size:13.5px;font-weight:700;color:var(--gray-900);margin-bottom:5px}
+.learn-card-desc{font-size:12px;color:var(--gray-500);line-height:1.6;flex:1;margin-bottom:16px}
+.btn-learn{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--purple);background:var(--purple-lt);padding:7px 14px;border-radius:var(--r-md);border:none;transition:background .18s;align-self:flex-start}
+.btn-learn:hover{background:#e0d9ff}
+.learn-divider{height:1px;background:var(--gray-100);margin:24px 0 20px}
+
+/* Responsive */
+@media(max-width:900px){.learn-cards{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.learn-cards{grid-template-columns:1fr}}
+
+/* Toast */
+.dash-toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(14px);background:#111827;color:#fff;padding:13px 20px;border-radius:var(--r-lg);font-size:13.5px;font-weight:500;display:flex;align-items:center;gap:10px;z-index:9999;opacity:0;transition:opacity .35s,transform .35s;pointer-events:none;white-space:nowrap;box-shadow:var(--sh-lg)}
+.dash-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* Responsive */
+@media(max-width:900px){.db-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .ln-hero h1{font-size:36px}
+  .ln-nav{padding:0 20px}
+  .ln-links{display:none}
+  .ln-demos{flex-direction:column;align-items:center}
+  .role-grid{grid-template-columns:1fr}
+  .prod-row{grid-template-columns:1fr}
+  .ob-topbar,.ob-stepper-section{padding-left:20px;padding-right:20px}
+  .ob-connector{width:28px}
+  .dash-sidebar{display:none}
+  .feat-cards{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════
+     LANDING
+════════════════════════════════════════════════════════════════ -->
+<section id="page-landing" class="page active">
+  <nav class="ln-nav">
+    <div class="ln-logo">cometchat</div>
+    <ul class="ln-links">
+      <li><a href="#">Products</a></li><li><a href="#">Developers</a></li>
+      <li><a href="#">Resources</a></li><li><a href="#">Pricing</a></li>
+      <li><a href="#">View Demos</a></li><li><a href="#">Customers</a></li>
+    </ul>
+    <div class="ln-actions">
+      <button class="btn-ln-ghost" onclick="showPage('login')">Log in</button>
+      <button class="btn-ln-cta">Contact sales</button>
+    </div>
+  </nav>
+  <div class="ln-orb"></div>
+  <div class="ln-orb-core"></div>
+  <div class="ln-hero">
+    <h1>In-app chat, calls &amp; AI copilots<br>for any app or website</h1>
+    <p>Drop-in UI components, SDKs, and APIs for popular frameworks, or no-code embeds for any site. 7ms API response time. 99.999% uptime.</p>
+    <div class="ln-ctas">
+      <button class="btn-ln-white" onclick="showPage('signup')">Get Started Free</button>
+      <div class="ln-cmd"><span class="ln-cmd-arrow">&gt;&gt;</span> npx @cometchat/skills add</div>
+    </div>
+  </div>
+  <div class="ln-demos">
+    <div class="demo-card demo-chat">
+      <div class="demo-chat-header">
+        <div class="demo-chat-avatar">A</div>
+        <div><div class="demo-chat-name">Anna Chen</div><div class="demo-chat-status">● Online</div></div>
+      </div>
+      <div class="demo-msg in"><div class="demo-bubble">Sending them over now.</div></div>
+      <div class="demo-msg out"><div class="demo-bubble">Thanks! Looks good.</div></div>
+      <div class="demo-msg in"><div class="demo-bubble">Can you ship it tomorrow?</div></div>
+      <div class="demo-msg out"><div class="demo-bubble">Sure, I'll arrange that 👍</div></div>
+      <div class="demo-time">Today, 2:14 PM</div>
+    </div>
+    <div class="demo-card demo-agent">
+      <div class="demo-agent-header">
+        <div class="demo-agent-dot">🤖</div>
+        <div><div class="demo-agent-title">AI Agent</div><div class="demo-agent-sub">Always available</div></div>
+      </div>
+      <div class="demo-question">How can I help?</div>
+      <div class="demo-suggestion">Create design</div>
+      <div class="demo-suggestion">Analytics Report</div>
+      <div class="demo-suggestion">Help me write</div>
+    </div>
+  </div>
+  <div class="ln-bottom-fade"></div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     SIGN UP
+════════════════════════════════════════════════════════════════ -->
+<section id="page-signup" class="page">
+  <div class="auth-topbar"><div class="auth-logo">cometchat</div></div>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-title">Create your account</div>
+      <div class="auth-sub">Start building chat experiences in minutes.</div>
+      <button class="btn-sso">
+        <svg class="sso-ico" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign up with Google
+      </button>
+      <button class="btn-sso">
+        <svg class="sso-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        Sign up with GitHub
+      </button>
+      <div class="auth-divider"><span>Or</span></div>
+      <div class="fg"><label class="fl">Work Email</label><input id="su-email" class="fi" type="email" placeholder="you@company.com"></div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div class="fi-wrap">
+          <input id="su-pass" class="fi" type="password" placeholder="Create a strong password" style="padding-right:42px">
+          <span class="fi-eye" onclick="togglePass('su-pass',this)">👁</span>
+        </div>
+      </div>
+      <button class="btn-auth" onclick="startOnboarding('signup')">Get started →</button>
+      <div class="auth-foot">Already have an account? <span class="auth-link" onclick="showPage('login')">Log in</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     LOG IN
+════════════════════════════════════════════════════════════════ -->
+<section id="page-login" class="page">
+  <div class="auth-topbar"><div class="auth-logo">cometchat</div></div>
+  <div class="auth-wrap">
+    <div class="auth-box">
+      <div class="auth-title">Welcome back</div>
+      <div class="auth-sub">Sign in to your CometChat account.</div>
+      <button class="btn-sso">
+        <svg class="sso-ico" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Sign in with Google
+      </button>
+      <button class="btn-sso">
+        <svg class="sso-ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        Sign in with GitHub
+      </button>
+      <div class="auth-divider"><span>Or</span></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="Your work email"></div>
+      <div class="fg">
+        <div class="fp-row">
+          <label class="fl" style="margin-bottom:0">Password</label>
+          <span class="fp-link">Forgot password?</span>
+        </div>
+        <div class="fi-wrap">
+          <input id="li-pass" class="fi" type="password" placeholder="Your password" style="padding-right:42px">
+          <span class="fi-eye" onclick="togglePass('li-pass',this)">👁</span>
+        </div>
+      </div>
+      <button class="btn-auth" onclick="startOnboarding('login')">Log in →</button>
+      <div class="auth-foot">Don't have an account? <span class="auth-link" onclick="showPage('signup')">Sign up</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     ONBOARDING  (4 steps)
+════════════════════════════════════════════════════════════════ -->
+<section id="page-onboarding" class="page">
+
+  <header class="ob-header">
+
+    <!-- Row 1 -->
+    <div class="ob-topbar">
+      <div class="ob-logo">cometchat</div>
+      <div class="ob-avatar">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+    </div>
+
+    <!-- Row 2: centered stepper -->
+    <div class="ob-stepper-section">
+
+      <!-- Step count + motivation (one line, centered) -->
+      <div class="ob-step-info-row">
+        <span class="ob-step-count-lbl" id="ob-step-count">Step 1 of 4</span>
+        <div class="ob-info-sep"></div>
+        <span class="ob-step-msg" id="ob-step-msg">Just 4 quick steps ✨</span>
+      </div>
+
+      <!-- Step nodes — centered -->
+      <div class="ob-step-track">
+
+        <div class="ob-sn active" id="ob-sn-1">
+          <div class="ob-sc active" id="ob-sc-1">1</div>
+          <div class="ob-sl">Your Info</div>
+        </div>
+        <div class="ob-connector" id="ob-cn-1"></div>
+
+        <div class="ob-sn" id="ob-sn-2">
+          <div class="ob-sc" id="ob-sc-2">2</div>
+          <div class="ob-sl">Your Role</div>
+        </div>
+        <div class="ob-connector" id="ob-cn-2"></div>
+
+        <div class="ob-sn" id="ob-sn-3">
+          <div class="ob-sc" id="ob-sc-3">3</div>
+          <div class="ob-sl">Your Goals</div>
+        </div>
+        <div class="ob-connector" id="ob-cn-3"></div>
+
+        <div class="ob-sn" id="ob-sn-4">
+          <div class="ob-sc" id="ob-sc-4">4</div>
+          <div class="ob-sl">Launch App</div>
+        </div>
+
+      </div><!-- /step track -->
+    </div><!-- /stepper section -->
+
+  </header>
+
+  <div class="ob-body">
+
+    <!-- ╔══ STEP 1: Personal Details ══╗ -->
+    <div class="step active" id="step-1">
+      <div class="step-meta">Step <span>1</span> of 4 &nbsp;·&nbsp; Personal Details</div>
+      <div class="step-h">Welcome to CometChat!</div>
+      <div class="step-p">Let's start by creating your account</div>
+
+      <div class="fg">
+        <label class="fl">Email</label>
+        <input id="ob-email" class="fi fi-prefilled" type="email" value="simranjsharma22@gmail.com" readonly>
+      </div>
+      <div class="fg">
+        <label class="fl">Full Name</label>
+        <input id="ob-name" class="fi" type="text" placeholder="Enter your full name">
+      </div>
+      <div class="fg">
+        <label class="fl">Password</label>
+        <div class="fi-wrap">
+          <input id="ob-pass" class="fi" type="password" placeholder="Create your password" style="padding-right:42px">
+          <span class="fi-eye" onclick="togglePass('ob-pass',this)">👁</span>
+        </div>
+      </div>
+      <div class="fg">
+        <div class="fl-row">
+          <label class="fl" style="margin-bottom:0">Phone No <span class="fl-opt">(Optional)</span></label>
+        </div>
+        <div class="ph-row">
+          <div class="ph-prefix">🇮🇳 +91</div>
+          <input id="ob-phone" class="ph-inner" type="tel" placeholder="Mobile number">
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Country</label>
+        <select id="ob-country" class="fi-select" onchange="onCountryChange(this.value)">
+          <option value="">Select your country</option>
+          <option>Afghanistan</option><option>Algeria</option><option>Argentina</option>
+          <option>Australia</option><option>Austria</option><option>Bahrain</option>
+          <option>Bangladesh</option><option>Belgium</option><option>Bolivia</option>
+          <option>Brazil</option><option>Cambodia</option><option>Canada</option>
+          <option>Chile</option><option>China</option><option>Colombia</option>
+          <option>Czech Republic</option><option>Denmark</option><option>Dominican Republic</option>
+          <option>Ecuador</option><option>Egypt</option><option>Ethiopia</option>
+          <option>Finland</option><option>France</option><option>Germany</option>
+          <option>Ghana</option><option>Greece</option><option>Hong Kong</option>
+          <option>Hungary</option><option>India</option><option>Indonesia</option>
+          <option>Iran</option><option>Iraq</option><option>Israel</option>
+          <option>Italy</option><option>Japan</option><option>Jordan</option>
+          <option>Kazakhstan</option><option>Kenya</option><option>Kuwait</option>
+          <option>Laos</option><option>Lebanon</option><option>Malaysia</option>
+          <option>Maldives</option><option>Mexico</option><option>Mongolia</option>
+          <option>Morocco</option><option>Myanmar</option><option>Nepal</option>
+          <option>Netherlands</option><option>New Zealand</option><option>Nigeria</option>
+          <option>Norway</option><option>Oman</option><option>Pakistan</option>
+          <option>Panama</option><option>Peru</option><option>Philippines</option>
+          <option>Poland</option><option>Portugal</option><option>Qatar</option>
+          <option>Romania</option><option>Russia</option><option>Saudi Arabia</option>
+          <option>Singapore</option><option>South Africa</option><option>South Korea</option>
+          <option>Spain</option><option>Sri Lanka</option><option>Sweden</option>
+          <option>Switzerland</option><option>Taiwan</option><option>Tanzania</option>
+          <option>Thailand</option><option>Tunisia</option><option>Turkey</option>
+          <option>Ukraine</option><option>United Arab Emirates</option>
+          <option>United Kingdom</option><option>United States</option>
+          <option>Uruguay</option><option>Uzbekistan</option><option>Venezuela</option>
+          <option>Vietnam</option>
+        </select>
+        <div class="form-hint">Used to auto-configure your server region</div>
+      </div>
+
+      <button class="btn-continue" id="cta-1" disabled onclick="goStep(2)">Continue</button>
+    </div>
+
+    <!-- ╔══ STEP 2: Role ══╗ -->
+    <div class="step" id="step-2">
+      <button class="btn-back" onclick="goStep(1)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back
+      </button>
+      <div class="step-meta">Step <span>2</span> of 4 &nbsp;·&nbsp; Your Role</div>
+      <div class="step-h">What's your role?</div>
+      <div class="step-p">Help us personalize your CometChat experience</div>
+
+      <div class="role-grid" id="role-grid">
+        <div class="role-card" data-role="Product Manager" onclick="selectRole(this)">
+          <div class="role-ico ic-blue">📊</div>
+          <div class="role-name">Product Manager</div>
+          <div class="role-ring"><div class="role-check"></div></div>
+        </div>
+        <div class="role-card" data-role="Frontend Developer" onclick="selectRole(this)">
+          <div class="role-ico" style="background:#F3F0FF">🖥️</div>
+          <div class="role-name">Frontend Developer</div>
+          <div class="role-ring"><div class="role-check"></div></div>
+        </div>
+        <div class="role-card" data-role="Backend Developer" onclick="selectRole(this)">
+          <div class="role-ico ic-orange">⚙️</div>
+          <div class="role-name">Backend Developer</div>
+          <div class="role-ring"><div class="role-check"></div></div>
+        </div>
+        <div class="role-card" data-role="Other" onclick="selectRole(this)">
+          <div class="role-ico ic-green">✨</div>
+          <div class="role-name">Other</div>
+          <div class="role-ring"><div class="role-check"></div></div>
+        </div>
+      </div>
+
+      <button class="btn-continue" id="cta-2" disabled onclick="goStep(3)">Continue</button>
+    </div>
+
+    <!-- ╔══ STEP 3: Goals ══╗ -->
+    <div class="step" id="step-3">
+      <button class="btn-back" onclick="goStep(2)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back
+      </button>
+      <div class="step-meta">Step <span>3</span> of 4 &nbsp;·&nbsp; Your Goals</div>
+      <div class="step-h">What brings you to CometChat?</div>
+      <div class="step-p">We'll tailor your next steps based on your answer.</div>
+
+      <!-- No "I'm" prefix — just the verb -->
+      <div class="sel-cards" id="purpose-cards">
+        <div class="sel-card" data-val="building" onclick="selectCard(this,'purpose-cards')">
+          <div class="sel-ico ic-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </div>
+          <div class="sel-txt">
+            <div class="sel-title">Building</div>
+            <div class="sel-desc">Integrating chat into an app right now.</div>
+          </div>
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+        </div>
+        <div class="sel-card" data-val="evaluating" onclick="selectCard(this,'purpose-cards')">
+          <div class="sel-ico ic-orange">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="sel-txt">
+            <div class="sel-title">Evaluating</div>
+            <div class="sel-desc">Comparing options for a team.</div>
+          </div>
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+        </div>
+        <div class="sel-card" data-val="exploring" onclick="selectCard(this,'purpose-cards')">
+          <div class="sel-ico ic-green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          </div>
+          <div class="sel-txt">
+            <div class="sel-title">Exploring</div>
+            <div class="sel-desc">Just looking around for now.</div>
+          </div>
+          <div class="radio-ring"><div class="radio-dot"></div></div>
+        </div>
+      </div>
+
+      <button class="btn-continue" id="cta-3" disabled onclick="goStep(4)">Continue</button>
+    </div>
+
+    <!-- ╔══ STEP 4: Create App + Product (merged, no Industry) ══╗ -->
+    <div class="step" id="step-4">
+      <button class="btn-back" onclick="goStep(3)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg> Back
+      </button>
+      <div class="step-meta">Step <span>4</span> of 4 &nbsp;·&nbsp; Launch App</div>
+
+      <!-- Dynamic heading + subtitle — NO name, NO "Simi, what's..." -->
+      <div class="step-h" id="s4-h">Let's set up a sample workspace for you</div>
+      <div class="step-p" id="s4-p">What would you like to call your application?</div>
+
+      <!-- App name only (no Industry) -->
+      <div class="fg">
+        <label class="s4-app-label" id="s4-app-label">Application Name</label>
+        <input id="ob-appname" class="fi" type="text" placeholder="My Playground App">
+      </div>
+
+      <!-- Divider -->
+      <div class="sec-divider">
+        <div class="sec-div-line"></div>
+        <span class="sec-div-text">Choose your starting product</span>
+        <div class="sec-div-line"></div>
+      </div>
+
+      <!-- Real-Time row -->
+      <div class="prod-section-lbl">Real-Time Communication</div>
+      <div class="prod-row" id="prod-realtime">
+        <div class="prod-card" data-val="chat" onclick="selectProd(this,'prod-realtime')">
+          <div class="prod-radio"><div class="prod-radio-dot"></div></div>
+          <div class="prod-card-ico ic-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3B82F6" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+          </div>
+          <div class="prod-card-body">
+            <div class="prod-card-title">Chat &amp; Messaging</div>
+            <div class="prod-card-desc">Real-time 1:1 &amp; group conversations.</div>
+          </div>
+        </div>
+        <div class="prod-card" data-val="voice" onclick="selectProd(this,'prod-realtime')">
+          <div class="prod-radio"><div class="prod-radio-dot"></div></div>
+          <div class="prod-card-ico ic-green">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <div class="prod-card-body">
+            <div class="prod-card-title">Voice &amp; Video Calling</div>
+            <div class="prod-card-desc">In-app calling &amp; conferencing.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI row -->
+      <div class="prod-section-lbl" style="margin-top:4px">AI Agent Platform</div>
+      <div class="prod-row" id="prod-ai">
+        <div class="prod-card" data-val="ai-agent" onclick="selectProd(this,'prod-ai')">
+          <div class="prod-radio"><div class="prod-radio-dot"></div></div>
+          <div class="prod-card-ico" style="background:#F3F0FF">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6B5AED" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/><circle cx="12" cy="16" r="1" fill="#6B5AED"/></svg>
+          </div>
+          <div class="prod-card-body">
+            <div class="prod-card-title">AI Agent</div>
+            <div class="prod-card-desc">Full stack AI Agents for your app.</div>
+          </div>
+        </div>
+        <div class="prod-card" data-val="byoa" onclick="selectProd(this,'prod-ai')">
+          <div class="prod-radio"><div class="prod-radio-dot"></div></div>
+          <div class="prod-card-ico ic-orange">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><path d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <div class="prod-card-body">
+            <div class="prod-card-title">Bring Your Own Agent</div>
+            <div class="prod-card-desc">Integrate an existing AI agent.</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-continue" id="s4-btn" disabled onclick="finishOnboarding()">Create My Workspace →</button>
+    </div>
+
+  </div><!-- /ob-body -->
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════
+     DASHBOARD  (Intent-based, post-onboarding)
+════════════════════════════════════════════════════════════════ -->
+<section id="page-success" class="page">
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <aside class="dash-sidebar">
+      <div class="dash-sb-top">
+        <div class="dash-logo-d">cometchat</div>
+      </div>
+      <nav class="dash-nav-d" id="dash-nav">
+        <!-- Built by buildDashboard() -->
+      </nav>
+      <div class="dash-sb-bot">
+        <div class="dash-user-d">
+          <div class="dash-user-av" id="dash-user-av">A</div>
+          <div>
+            <div class="dash-user-name-d" id="dash-user-name-d">ABCD</div>
+            <div class="dash-user-role-d" id="dash-user-role-d">1679412326bbf9c45</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="dash-main-d">
+      <div class="dash-topbar-d">
+        <div class="dash-bc">
+          <span class="dash-bc-app" id="dash-bc-app">Get Started</span>
+          <span class="dash-bc-sep">/</span>
+          <span class="dash-bc-page" id="dash-bc-page">Integrate</span>
+        </div>
+        <div class="dash-topbar-acts">
+          <button class="btn-tb">Get Help</button>
+          <div class="btn-tb-icon">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>
+          </div>
+          <button class="btn-tb">App Credentials</button>
+          <button class="btn-tb">Documentation</button>
+        </div>
+      </div>
+      <div class="dash-content-d" id="dash-content"></div>
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div class="dash-toast" id="dash-toast">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    <span id="toast-text">Call scheduled! Our team will reach you within 1 hour.</span>
+  </div>
+</section>
+
+<div class="chat-widget">Chat with us</div>
+
+<!-- ════════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════════ -->
+<script>
+/* ── State ──────────────────────────────────────────────────────── */
+let currentStep = 1;
+
+/* ── Stepper config ─────────────────────────────────────────────── */
+const STEP_CFG = {
+  1:{ count:'Step 1 of 4', msg:'Just 4 quick steps ✨' },
+  2:{ count:'Step 2 of 4', msg:'Off to a great start! 🎯' },
+  3:{ count:'Step 3 of 4', msg:'Almost there — just 1 more step 🚀' },
+  4:{ count:'Step 4 of 4', msg:'Final step — your app launches next! ⚡' },
+};
+const CHECK_SVG = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+/* ── Product data (drives dashboard content) ────────────────────── */
+const PRODUCTS = {
+  chat:{
+    name:'Chat & Messaging', navIcon:'💬', navLabel:'Messaging',
+    heroGrad:'linear-gradient(135deg,#3B82F6 0%,#6366F1 100%)',
+    heroBadge:'Real-Time Communication',
+    heroTitle:'Chat & Messaging is ready 💬',
+    heroDesc:'Build rich 1:1 and group conversations into your app. Reactions, threads, file sharing, and read receipts — live in minutes.',
+    demoType:'chat',
+    features:[
+      {ico:'💬',bg:'#EFF6FF',title:'1:1 & Group Messaging',desc:'Private and group conversations with full history.'},
+      {ico:'🧵',bg:'#F3F0FF',title:'Threaded Replies',desc:'Keep conversations tidy with nested reply threads.'},
+      {ico:'📎',bg:'#FEF3C7',title:'File & Media Sharing',desc:'Share images, documents, and media seamlessly.'},
+      {ico:'⚡',bg:'#ECFDF5',title:'Read Receipts & Typing',desc:'Delivery status and live typing indicators.'},
+    ],
+  },
+  voice:{
+    name:'Voice & Video Calling', navIcon:'📞', navLabel:'Calls',
+    heroGrad:'linear-gradient(135deg,#10B981 0%,#059669 100%)',
+    heroBadge:'Real-Time Communication',
+    heroTitle:'Voice & Video Calling is ready 📹',
+    heroDesc:'Crystal-clear in-app calls and conferencing. Add HD video, voice, and screen sharing to any platform.',
+    demoType:'voice',
+    features:[
+      {ico:'📹',bg:'#ECFDF5',title:'HD Video Calls',desc:'High-definition video with adaptive bitrate.'},
+      {ico:'🎙️',bg:'#EFF6FF',title:'Voice Calling',desc:'Low-latency audio with noise suppression.'},
+      {ico:'🖥️',bg:'#F3F0FF',title:'Screen Sharing',desc:'Share your screen during any active call.'},
+      {ico:'👥',bg:'#FEF3C7',title:'Group Conferencing',desc:'Multi-participant video conference rooms.'},
+    ],
+  },
+  'ai-agent':{
+    name:'AI Agent', navIcon:'🤖', navLabel:'AI Agents',
+    heroGrad:'linear-gradient(135deg,#6B5AED 0%,#8B5CF6 100%)',
+    heroBadge:'AI Agent Platform',
+    heroTitle:'AI Agent platform is ready 🤖',
+    heroDesc:'Deploy intelligent agents inside your chat. Handle queries, automate workflows, and hand off to humans — seamlessly.',
+    demoType:'ai',
+    features:[
+      {ico:'🤖',bg:'#F3F0FF',title:'Smart Auto-Reply',desc:'Agents handle common queries instantly.'},
+      {ico:'🔄',bg:'#ECFDF5',title:'Human Handoff',desc:'Smooth escalation from AI to live agents.'},
+      {ico:'🧠',bg:'#EFF6FF',title:'Context Memory',desc:'Agents remember conversation history.'},
+      {ico:'📊',bg:'#FEF3C7',title:'Analytics & Insights',desc:'Track agent performance and resolution rates.'},
+    ],
+  },
+  byoa:{
+    name:'Bring Your Own Agent', navIcon:'🔗', navLabel:'AI Agents',
+    heroGrad:'linear-gradient(135deg,#F59E0B 0%,#D97706 100%)',
+    heroBadge:'AI Agent Platform',
+    heroTitle:'Bring Your Own Agent is set up 🔗',
+    heroDesc:'Connect your existing AI agent or LLM. OpenAI, Anthropic, or any custom model via simple webhooks.',
+    demoType:'byoa',
+    features:[
+      {ico:'🔗',bg:'#FEF3C7',title:'Webhook Integration',desc:'Connect any agent via simple webhook endpoints.'},
+      {ico:'🤝',bg:'#ECFDF5',title:'Multi-Agent Support',desc:'Run multiple agents across different channels.'},
+      {ico:'🔒',bg:'#EFF6FF',title:'Secure Routing',desc:'Route messages securely to your infrastructure.'},
+      {ico:'📡',bg:'#F3F0FF',title:'Real-time Sync',desc:'Bi-directional sync between CometChat and your agent.'},
+    ],
+  },
+};
+
+/* ── Page navigation ────────────────────────────────────────────── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function startOnboarding(from) {
+  if (from === 'signup') {
+    const e = (document.getElementById('su-email').value || '').trim();
+    if (e) document.getElementById('ob-email').value = e;
+  }
+  showPage('onboarding');
+  goStep(1);
+}
+
+/* ── Step navigation ────────────────────────────────────────────── */
+function goStep(n) {
+  if (n === 4 && currentStep === 3) updateStep4Copy();
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  const t = document.getElementById('step-' + n);
+  if (t) t.classList.add('active');
+  currentStep = n;
+  updateStepper(n);
+  refreshCTA(n);
+  window.scrollTo(0,0);
+}
+
+/* ── Stepper ────────────────────────────────────────────────────── */
+function updateStepper(active) {
+  const cfg = STEP_CFG[active];
+  document.getElementById('ob-step-count').textContent = cfg.count;
+  document.getElementById('ob-step-msg').textContent   = cfg.msg;
+  for (let i = 1; i <= 4; i++) {
+    const sc = document.getElementById('ob-sc-' + i);
+    const sn = document.getElementById('ob-sn-' + i);
+    const cn = document.getElementById('ob-cn-' + i);
+    sc.classList.remove('active','done');
+    sn.classList.remove('active','done');
+    if (i < active) {
+      sc.classList.add('done'); sn.classList.add('done');
+      sc.innerHTML = CHECK_SVG;
+      if (cn) cn.classList.add('done');
+    } else if (i === active) {
+      sc.classList.add('active'); sn.classList.add('active');
+      sc.textContent = i;
+      if (cn) cn.classList.remove('done');
+    } else {
+      sc.textContent = i;
+      if (cn) cn.classList.remove('done');
+    }
+  }
+}
+
+/* ── Step 4 dynamic copy ────────────────────────────────────────── */
+function updateStep4Copy() {
+  const card    = document.querySelector('#purpose-cards .sel-card.sel');
+  const purpose = card ? card.dataset.val : 'exploring';
+  const COPY = {
+    building:{
+      h:'Great — let\'s get your app ready for integration',
+      p:'Give it a name that reflects what you\'re building.',
+      lbl:'Application Name', ph:'My chat app', btn:'Launch My App →',
+    },
+    evaluating:{
+      h:'We\'ll spin up a test environment for evaluation',
+      p:'Give your evaluation project a name to get started.',
+      lbl:'Project Name', ph:'Evaluation Project', btn:'Set Up Test Environment →',
+    },
+    exploring:{
+      h:'Let\'s set up a sample workspace for you',
+      p:'Choose a name for your sandbox — you can rename it later.',
+      lbl:'Application Name', ph:'My Playground App', btn:'Create My Workspace →',
+    },
+  };
+  const c = COPY[purpose] || COPY.exploring;
+  document.getElementById('s4-h').textContent         = c.h;
+  document.getElementById('s4-p').textContent         = c.p;
+  document.getElementById('s4-app-label').textContent = c.lbl;
+  document.getElementById('ob-appname').value         = '';
+  document.getElementById('ob-appname').placeholder   = c.ph;
+  document.getElementById('s4-btn').textContent       = c.btn;
+}
+
+/* ── Card / role / product selectors ───────────────────────────── */
+function selectCard(card, groupId) {
+  document.querySelectorAll('#' + groupId + ' .sel-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  refreshCTA(3);
+}
+function selectRole(card) {
+  document.querySelectorAll('#role-grid .role-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  window.selectedRole = card.dataset.role;
+  refreshCTA(2);
+}
+function selectProd(card, groupId) {
+  document.querySelectorAll('#' + groupId + ' .prod-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  refreshCTA(4);
+}
+
+/* ── Country → silent region detection ─────────────────────────── */
+const COUNTRY_REGION = {
+  'United States':'US','Canada':'US','Mexico':'US','Brazil':'US','Argentina':'US',
+  'Colombia':'US','Chile':'US','Peru':'US','Venezuela':'US','Ecuador':'US',
+  'United Kingdom':'EU','Germany':'EU','France':'EU','Italy':'EU','Spain':'EU',
+  'Netherlands':'EU','Sweden':'EU','Poland':'EU','Belgium':'EU','Austria':'EU',
+  'Switzerland':'EU','Denmark':'EU','Finland':'EU','Norway':'EU','Portugal':'EU',
+  'Czech Republic':'EU','Romania':'EU','Hungary':'EU','Greece':'EU','Ukraine':'EU',
+  'Russia':'EU','Turkey':'EU','Nigeria':'EU','South Africa':'EU','Egypt':'EU',
+  'Kenya':'EU','Ghana':'EU','Morocco':'EU','Ethiopia':'EU','Algeria':'EU',
+  'India':'IN','Pakistan':'IN','Bangladesh':'IN','Sri Lanka':'IN','Nepal':'IN',
+  'Maldives':'IN','Afghanistan':'IN','United Arab Emirates':'IN','Saudi Arabia':'IN',
+  'Israel':'IN','Qatar':'IN','Kuwait':'IN','Bahrain':'IN','Oman':'IN','Jordan':'IN',
+  'Iraq':'IN','Iran':'IN','China':'IN','Japan':'IN','South Korea':'IN',
+  'Singapore':'IN','Thailand':'IN','Indonesia':'IN','Malaysia':'IN',
+  'Philippines':'IN','Vietnam':'IN','Taiwan':'IN','Hong Kong':'IN',
+  'Myanmar':'IN','Cambodia':'IN','Australia':'IN','New Zealand':'IN',
+};
+function onCountryChange(c) { window.detectedRegion = COUNTRY_REGION[c] || null; }
+
+/* ── Finish onboarding → build intent-based dashboard ──────────── */
+function finishOnboarding() {
+  buildDashboard();
+  showPage('success');
+  spawnConfetti();
+}
+
+function getSelectedProduct() {
+  const s = document.querySelector('#prod-realtime .prod-card.sel') ||
+            document.querySelector('#prod-ai .prod-card.sel');
+  return s ? s.dataset.val : 'chat';
+}
+
+/* ── Build dashboard ────────────────────────────────────────────── */
+function buildDashboard() {
+  const role    = window.selectedRole || 'Product Manager';
+  const prodId  = getSelectedProduct();
+  const product = PRODUCTS[prodId] || PRODUCTS.chat;
+  const appName = (document.getElementById('ob-appname').value || 'My App').trim() || 'My App';
+  const nameEl  = document.getElementById('ob-name');
+  const fullName = nameEl ? (nameEl.value || '').trim() : '';
+  const initials = fullName
+    ? fullName.split(' ').filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0,2)
+    : 'U';
+
+  /* Header meta */
+  const isPM = role === 'Product Manager';
+  document.getElementById('dash-bc-app').textContent  = isPM ? 'Features' : 'Get Started';
+  document.getElementById('dash-bc-page').textContent = isPM ? product.name : 'Integrate';
+  const appId = 'cc_' + Math.random().toString(36).slice(2,10).toUpperCase();
+  window._dashAppId = window._dashAppId || appId;
+  document.getElementById('dash-user-av').textContent        = appName.slice(0,1).toUpperCase();
+  document.getElementById('dash-user-name-d').textContent    = appName;
+  document.getElementById('dash-user-role-d').textContent    = window._dashAppId;
+
+  /* Sidebar — exact match to Figma dashboard */
+  const isPMForNav = role === 'Product Manager';
+  // PM lands on "Features", Dev lands on "Get Started / Integrate"
+  const activeSubItem = isPMForNav ? 'Features' : 'Get Started / Integrate';
+
+  const nav = document.getElementById('dash-nav');
+  nav.innerHTML = `
+    <div class="dash-nav-sec">General</div>
+    <div class="dash-nav-item">
+      <svg class="dash-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Overview
+    </div>
+    <div class="dash-nav-item">
+      <svg class="dash-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+      User &amp; Groups
+      <span class="dash-nav-chevron">▾</span>
+    </div>
+
+    <div class="dash-nav-sec" style="margin-top:4px">Products</div>
+    <div class="dash-nav-item prod-parent">
+      <svg class="dash-nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      ${product.name}
+      <span class="dash-nav-chevron">▾</span>
+    </div>
+    <div class="dash-nav-sub">
+      ${['Get Started / Integrate','Logs','Features','Moderation','Analytics &amp; Insights','Settings'].map(item => {
+        const isExt = item === 'Moderation' || item === 'Analytics &amp; Insights';
+        const isActive = item.replace('&amp;','&') === activeSubItem.replace('&amp;','&') || item === activeSubItem;
+        return `<div class="dash-nav-sub-item${isActive?' active':''}">
+          ${item}${isExt?'<span class="dash-nav-ext">↗</span>':''}
+        </div>`;
+      }).join('')}
+    </div>
+  `;
+
+  /* Main content — PM gets feature-first, devs get technical */
+  document.getElementById('dash-content').innerHTML =
+    isPM ? buildPMContent(product, appName) : buildDevContent(product, appName, prodId);
+}
+
+/* ── PM content (feature-first, no SDK/API-key walls) ──────────── */
+function buildPMContent(product, appName) {
+  const cl = [
+    {label:'Account Created',  done:true },
+    {label:'Role Selected',    done:true },
+    {label:'App Created',      done:true },
+    {label:'Watch Product Demo', done:false},
+    {label:'Schedule a Demo Call', done:false},
+    {label:'Invite Your Team', done:false},
+  ];
+  const done = cl.filter(c=>c.done).length;
+  const pct  = Math.round(done/cl.length*100);
+  const CHECK = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+  return `
+    <div class="db-hero" style="background:${product.heroGrad}">
+      <div class="db-hero-orb"></div><div class="db-hero-orb2"></div>
+      <div class="db-hero-badge">✦ ${product.heroBadge}</div>
+      <h2>${product.heroTitle}</h2>
+      <p>${product.heroDesc}</p>
+    </div>
+
+    <div class="db-grid">
+      <div class="db-left">
+
+        <div class="demo-sc">
+          <div class="demo-sc-hdr">
+            <div class="demo-sc-ttl">Live Demo Preview</div>
+            <div class="demo-live-badge"><div class="demo-live-dot"></div>Live</div>
+          </div>
+          <div class="demo-sc-body">${buildDemoPreview(product.demoType)}</div>
+          <div class="demo-sc-foot">
+            <span style="font-size:12px;color:var(--gray-400)">Simulated preview — see how it looks in your app</span>
+            <button class="btn-try-demo">Explore Full Demo →</button>
+          </div>
+        </div>
+
+        <div class="feat-cards">
+          ${product.features.map(f=>`
+            <div class="feat-card">
+              <div class="feat-ico-d" style="background:${f.bg}">${f.ico}</div>
+              <div class="feat-title-d">${f.title}</div>
+              <div class="feat-desc-d">${f.desc}</div>
+            </div>`).join('')}
+        </div>
+
+      </div>
+      <div class="db-right">
+
+        <div class="checklist-card">
+          <div class="cl-title">Getting Started</div>
+          <div class="cl-sub">${done} of ${cl.length} steps complete</div>
+          ${cl.map(c=>`
+            <div class="cl-item">
+              <div class="cl-chk ${c.done?'done':''}">${c.done?CHECK:''}</div>
+              <span class="cl-lbl ${c.done?'done':''}">${c.label}</span>
+            </div>`).join('')}
+          <div class="cl-progress">
+            <div class="cl-prog-meta"><span>Progress</span><span>${pct}%</span></div>
+            <div class="cl-prog-track"><div class="cl-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+
+        <div class="sch-card">
+          <div class="sch-ico">📞</div>
+          <div class="sch-title">Talk to a Product Expert</div>
+          <div class="sch-desc">Our team will walk you through the product, implementation options, and how teams like yours are using CometChat.</div>
+          <button class="btn-schedule" id="btn-schedule-call" onclick="scheduleCall()">Schedule a Demo Call</button>
+        </div>
+
+      </div>
+    </div>
+    ${buildLearnSection(product)}`;
+}
+
+/* ── Dev content (credentials + SDK quickstart) ─────────────────── */
+function buildDevContent(product, appName, prodId) {
+  const appId   = 'cc_' + Math.random().toString(36).slice(2,10).toUpperCase();
+  const authKey = (Math.random().toString(36).slice(2,18) + Math.random().toString(36).slice(2,10)).toUpperCase();
+  const region  = window.detectedRegion || 'US';
+  const cl = [
+    {label:'App Created',          done:true },
+    {label:'Install SDK',          done:false},
+    {label:'Initialize CometChat', done:false},
+    {label:'Create First User',    done:false},
+    {label:'Send Test Message',    done:false},
+  ];
+  const done = cl.filter(c=>c.done).length;
+  const pct  = Math.round(done/cl.length*100);
+  const CHECK = `<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+  return `
+    <div class="db-hero" style="background:linear-gradient(135deg,#1e1b4b 0%,#312e81 100%)">
+      <div class="db-hero-orb"></div>
+      <div class="db-hero-badge">✦ Developer Quickstart</div>
+      <h2>Your app "${appName}" is live 🚀</h2>
+      <p>Your credentials are ready. Install the SDK and send your first message in under 5 minutes.</p>
+    </div>
+
+    <div class="db-grid">
+      <div class="db-left">
+
+        <div class="cred-card">
+          <div class="cred-card-ttl">App Credentials</div>
+          <div class="cred-row">
+            <span class="cred-key">App ID</span>
+            <span class="cred-val">${appId}</span>
+            <button class="btn-cred-copy" onclick="copyText('${appId}',this)">Copy</button>
+          </div>
+          <div class="cred-row">
+            <span class="cred-key">Auth Key</span>
+            <span class="cred-val">${authKey.slice(0,16)}…</span>
+            <button class="btn-cred-copy" onclick="copyText('${authKey}',this)">Copy</button>
+          </div>
+          <div class="cred-row">
+            <span class="cred-key">Region</span>
+            <span class="cred-val">${region}</span>
+          </div>
+        </div>
+
+        <div class="sdk-card">
+          <div class="sdk-card-hdr">Install SDK</div>
+          <div class="sdk-code">
+            <code>npm install @cometchat/chat-sdk-javascript</code>
+            <button class="btn-copy-code" onclick="copyText('npm install @cometchat/chat-sdk-javascript',this)">Copy</button>
+          </div>
+        </div>
+
+        <div class="feat-cards">
+          ${product.features.map(f=>`
+            <div class="feat-card">
+              <div class="feat-ico-d" style="background:${f.bg}">${f.ico}</div>
+              <div class="feat-title-d">${f.title}</div>
+              <div class="feat-desc-d">${f.desc}</div>
+            </div>`).join('')}
+        </div>
+
+      </div>
+      <div class="db-right">
+
+        <div class="checklist-card">
+          <div class="cl-title">Setup Checklist</div>
+          <div class="cl-sub">${done} of ${cl.length} steps complete</div>
+          ${cl.map(c=>`
+            <div class="cl-item">
+              <div class="cl-chk ${c.done?'done':''}">${c.done?CHECK:''}</div>
+              <span class="cl-lbl ${c.done?'done':''}">${c.label}</span>
+            </div>`).join('')}
+          <div class="cl-progress">
+            <div class="cl-prog-meta"><span>Progress</span><span>${pct}%</span></div>
+            <div class="cl-prog-track"><div class="cl-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+
+        <div class="sch-card">
+          <div class="sch-ico">🛠️</div>
+          <div class="sch-title">Need Integration Help?</div>
+          <div class="sch-desc">Get a 1:1 call with a CometChat engineer who can help you integrate faster.</div>
+          <button class="btn-schedule" id="btn-schedule-call" onclick="scheduleCall()">Schedule a Dev Call</button>
+        </div>
+
+      </div>
+    </div>
+    ${buildLearnSection(product)}`;
+}
+
+/* ── Learn about the feature ────────────────────────────────────── */
+function buildLearnSection(product) {
+  const LEARN = {
+    chat:{
+      docs:  { title:'Chat Documentation',    desc:'Integration guides, API reference, and SDK docs for Chat & Messaging.'  },
+      video: { title:'Chat Walkthrough',       desc:'Watch how to add 1:1 chat, group rooms, and reactions in under 10 min.' },
+      guide: { title:'Chat UI Kit Guide',      desc:'Pre-built components — drop in a full chat UI without writing it from scratch.' },
+    },
+    voice:{
+      docs:  { title:'Calling Documentation',  desc:'Voice & video API reference, WebRTC setup, and platform SDKs.'           },
+      video: { title:'Calling Walkthrough',    desc:'See how to embed HD calls and screen sharing in your existing app.'       },
+      guide: { title:'Call UI Kit Guide',      desc:'Ready-made call screens — skip the low-level WebRTC wiring entirely.'    },
+    },
+    'ai-agent':{
+      docs:  { title:'AI Agent Documentation', desc:'Agent configuration, conversation flows, and escalation logic explained.' },
+      video: { title:'AI Agent Demo',          desc:'Watch an AI agent handle real queries and hand off to a human seamlessly.'},
+      guide: { title:'Prompt Design Guide',    desc:'Best practices for writing agent instructions that actually work.'        },
+    },
+    byoa:{
+      docs:  { title:'BYOA Documentation',     desc:'Webhook setup, message routing, and multi-agent orchestration guides.'   },
+      video: { title:'BYOA Integration Demo',  desc:'Connect your OpenAI or Anthropic agent to CometChat in 5 minutes.'       },
+      guide: { title:'Agent Schema Guide',     desc:'Payload formats, auth patterns, and latency optimisation tips.'          },
+    },
+  };
+  const L = LEARN[Object.keys(PRODUCTS).find(k => PRODUCTS[k].name === product.name)] || LEARN.chat;
+
+  return `
+    <div class="learn-divider"></div>
+    <div class="learn-section">
+      <div class="learn-section-hdr">
+        <div class="learn-section-title">Know About the Feature</div>
+        <div class="learn-section-sub">Everything you need to get up to speed with ${product.name}.</div>
+      </div>
+      <div class="learn-cards">
+
+        <div class="learn-card">
+          <div class="learn-card-top">
+            <div class="learn-card-ico" style="background:#EFF6FF">📖</div>
+            <span class="learn-card-tag" style="background:#EFF6FF;color:#3B82F6">Docs</span>
+          </div>
+          <div class="learn-card-title">${L.docs.title}</div>
+          <div class="learn-card-desc">${L.docs.desc}</div>
+          <button class="btn-learn">Read Docs →</button>
+        </div>
+
+        <div class="learn-card">
+          <div class="learn-card-top">
+            <div class="learn-card-ico" style="background:#FEF3C7">🎬</div>
+            <span class="learn-card-tag" style="background:#FEF3C7;color:#D97706">Video</span>
+          </div>
+          <div class="learn-card-title">${L.video.title}</div>
+          <div class="learn-card-desc">${L.video.desc}</div>
+          <button class="btn-learn">Watch Now →</button>
+        </div>
+
+        <div class="learn-card">
+          <div class="learn-card-top">
+            <div class="learn-card-ico" style="background:#ECFDF5">🗺️</div>
+            <span class="learn-card-tag" style="background:#ECFDF5;color:#059669">Guide</span>
+          </div>
+          <div class="learn-card-title">${L.guide.title}</div>
+          <div class="learn-card-desc">${L.guide.desc}</div>
+          <button class="btn-learn">Read Guide →</button>
+        </div>
+
+      </div>
+    </div>`;
+}
+
+/* ── Demo previews (per product) ────────────────────────────────── */
+function buildDemoPreview(type) {
+  if (type === 'chat') return `
+    <div class="dcm">
+      <div class="dcm-hdr">
+        <div class="dcm-av">A</div>
+        <div><div class="dcm-name">Anna Chen</div><div class="dcm-status">● Online</div></div>
+      </div>
+      <div class="dcm-msgs">
+        <div class="dcm-msg in"><div class="dcm-bubble">Hey! Just pushed the latest build 🚀</div></div>
+        <div class="dcm-msg out"><div class="dcm-bubble">Looks great, testing now.</div></div>
+        <div class="dcm-msg in"><div class="dcm-bubble">Did the chat widget load for you?</div></div>
+        <div class="dcm-msg out"><div class="dcm-bubble">Yes! Super fast. Love it ⚡</div></div>
+        <div class="dcm-msg in"><div class="dcm-typing"><div class="dcm-td"></div><div class="dcm-td"></div><div class="dcm-td"></div></div></div>
+      </div>
+    </div>`;
+
+  if (type === 'voice') return `
+    <div style="background:#1a1a2e;border-radius:var(--r-lg);padding:24px;text-align:center;max-width:300px;margin:0 auto">
+      <div style="font-size:38px;margin-bottom:10px">📹</div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">Video Call in Progress</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.45);margin-bottom:20px">Anna Chen · 02:34</div>
+      <div style="display:flex;justify-content:center;gap:16px">
+        <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer">🎙️</div>
+        <div style="width:44px;height:44px;border-radius:50%;background:#EF4444;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer">📵</div>
+        <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer">🖥️</div>
+      </div>
+    </div>`;
+
+  if (type === 'ai') return `
+    <div class="dcm">
+      <div class="dcm-hdr">
+        <div class="dcm-av" style="background:linear-gradient(135deg,#6B5AED,#8B5CF6);border-radius:8px">🤖</div>
+        <div><div class="dcm-name">AI Agent</div><div class="dcm-status">● Always available</div></div>
+      </div>
+      <div class="dcm-msgs">
+        <div class="dcm-msg in"><div class="dcm-bubble">Hi! How can I help you today?</div></div>
+        <div class="dcm-msg out"><div class="dcm-bubble">What's my order status?</div></div>
+        <div class="dcm-msg in"><div class="dcm-bubble">Order #4821 is out for delivery. Estimated arrival: today by 5 PM 📦</div></div>
+        <div class="dcm-msg out"><div class="dcm-bubble">Can I reschedule to tomorrow?</div></div>
+        <div class="dcm-msg in"><div class="dcm-typing"><div class="dcm-td"></div><div class="dcm-td"></div><div class="dcm-td"></div></div></div>
+      </div>
+    </div>`;
+
+  return `
+    <div style="background:var(--gray-100);border-radius:var(--r-lg);padding:20px;max-width:300px;margin:0 auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+        <span style="font-size:22px">🔗</span>
+        <div style="font-size:13px;font-weight:700;color:var(--gray-900)">Your Agent Connected</div>
+      </div>
+      <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--r-md);padding:12px;font-size:12.5px;color:var(--gray-600);line-height:1.75">
+        ✅ Webhook endpoint registered<br>
+        ✅ Handshake successful<br>
+        ✅ Message routing active<br>
+        ⏳ Waiting for first message...
+      </div>
+    </div>`;
+}
+
+/* ── Schedule a call (lead capture) ────────────────────────────── */
+function scheduleCall() {
+  const btn = document.getElementById('btn-schedule-call');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = '✓ Call in 1 hr';
+  showToast('📞 Call scheduled! Our team will reach you within 1 hour.');
+  /* Production: re-enable after 3600000ms. In prototype, kept disabled to show state. */
+}
+
+function showToast(msg) {
+  const t = document.getElementById('dash-toast');
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4500);
+}
+
+function copyText(text, btn) {
+  navigator.clipboard.writeText(text).catch(()=>{});
+  const orig = btn.textContent;
+  btn.textContent = 'Copied!';
+  setTimeout(() => btn.textContent = orig, 1800);
+}
+
+/* ── Confetti ───────────────────────────────────────────────────── */
+function spawnConfetti() {
+  const colors = ['#6B5AED','#EC4899','#10B981','#F59E0B','#3B82F6','#EF4444','#8B5CF6','#14B8A6'];
+  const container = document.getElementById('page-success');
+  for (let i = 0; i < 80; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const sz = Math.random()*9+4;
+    el.style.cssText = [
+      'position:fixed','pointer-events:none','z-index:9998',
+      'left:'+(Math.random()*100)+'vw','top:0',
+      'width:'+sz+'px','height:'+sz+'px',
+      'background:'+colors[Math.floor(Math.random()*colors.length)],
+      'border-radius:'+(Math.random()>.5?'50%':'2px'),
+      'animation-duration:'+(Math.random()*3+2.5).toFixed(1)+'s',
+      'animation-delay:'+(Math.random()*1.8).toFixed(1)+'s',
+      'transform:rotate('+Math.floor(Math.random()*360)+'deg)',
+    ].join(';');
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 6500);
+  }
+}
+
+/* ── Password toggle ────────────────────────────────────────────── */
+function togglePass(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+/* ── Step CTA validation ────────────────────────────────────────── */
+function validateStep(n) {
+  if (n === 1) {
+    const name    = (document.getElementById('ob-name')?.value    || '').trim();
+    const pass    = (document.getElementById('ob-pass')?.value    || '').trim();
+    const country =  document.getElementById('ob-country')?.value || '';
+    return name.length > 0 && pass.length >= 6 && country !== '';
+  }
+  if (n === 2) {
+    return !!document.querySelector('#role-grid .role-card.sel');
+  }
+  if (n === 3) {
+    return !!document.querySelector('#purpose-cards .sel-card.sel');
+  }
+  if (n === 4) {
+    const appName = (document.getElementById('ob-appname')?.value || '').trim();
+    const prodSel = document.querySelector('#prod-realtime .prod-card.sel') ||
+                    document.querySelector('#prod-ai .prod-card.sel');
+    return appName.length > 0 && !!prodSel;
+  }
+  return true;
+}
+
+function refreshCTA(n) {
+  const ids = { 1:'cta-1', 2:'cta-2', 3:'cta-3', 4:'s4-btn' };
+  const btn = document.getElementById(ids[n]);
+  if (!btn) return;
+  btn.disabled = !validateStep(n);
+}
+
+function initValidation() {
+  /* Step 1 — text fields + country */
+  ['ob-name', 'ob-pass'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', () => refreshCTA(1));
+  });
+  document.getElementById('ob-country')?.addEventListener('change', () => refreshCTA(1));
+
+  /* Step 4 — app name field */
+  document.getElementById('ob-appname')?.addEventListener('input', () => refreshCTA(4));
+
+  /* Initial state */
+  [1, 2, 3, 4].forEach(refreshCTA);
+}
+
+initValidation();
+updateStepper(1);
+</script>
+</body>
+</html>
